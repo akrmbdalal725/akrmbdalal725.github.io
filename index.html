@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeepMailHub — إرسال إيميل يومي تلقائي لحسابك الجامعي</title>
+  <meta name="description" content="خدمة KeepMailHub لإرسال إيميل يومي تلقائي لحسابك الجامعي (Outlook) بدون كلمة مرور." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0f14;
+      --bg-card: rgba(19, 27, 36, 0.76);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #f3f6f9;
+      --text-muted: #9fb0c3;
+      --pink: #e89ab5;
+      --pink-soft: rgba(232, 154, 181, 0.14);
+      --green: #38c28b;
+      --green-soft: rgba(56, 194, 139, 0.14);
+      --gold: #e5b963;
+      --gold-soft: rgba(229, 185, 99, 0.14);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 85% 0%, rgba(232, 154, 181, 0.16), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 15% 15%, rgba(56, 194, 139, 0.12), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(229, 185, 99, 0.08), transparent 65%);
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 14px 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--gold));
+      box-shadow: 0 0 12px rgba(232, 154, 181, 0.65);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 24px 12px 40px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      border: 1px solid rgba(232, 154, 181, 0.32);
+      color: var(--pink);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      background: linear-gradient(120deg, var(--pink), var(--gold), var(--green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 30px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 30px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green), #289e70);
+      color: #071410;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(56, 194, 139, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(56, 194, 139, 0.35);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(232, 154, 181, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .section {
+      margin-top: 44px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(229, 185, 99, 0.35);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Payment Step */
+    .payment-card {
+      border-color: rgba(229, 185, 99, 0.36);
+      background: linear-gradient(160deg, rgba(229, 185, 99, 0.09), rgba(19, 27, 36, 0.88));
+      margin-bottom: 18px;
+    }
+
+    .payment-methods {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pay-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pay-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pay-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      direction: ltr;
+      display: inline-block;
+      word-break: break-all;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(229, 185, 99, 0.4);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: rgba(229, 185, 99, 0.24);
+    }
+
+    .screenshot-alert {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(232, 154, 181, 0.14);
+      border: 1px solid rgba(232, 154, 181, 0.48);
+      color: #ffdbe7;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.65;
+    }
+
+    .screenshot-alert span {
+      display: block;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #f4cbd9;
+      margin-top: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .price-card {
+      background: linear-gradient(155deg, rgba(232, 154, 181, 0.12), rgba(19, 27, 36, 0.86));
+      border: 1px solid rgba(232, 154, 181, 0.32);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .price-tag {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+
+    .price-tag strong {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .price-tag span {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .note-box {
+      margin-top: 30px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: rgba(229, 185, 99, 0.08);
+      border: 1px solid rgba(229, 185, 99, 0.28);
+      color: #ebd9b4;
+      font-size: 0.94rem;
+    }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 12px 16px;
+      }
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="#">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>KeepMailHub</span>
+      </a>
+    </header>
+
+    <section class="hero">
+      <div class="badge">خدمة إرسال يومي تلقائي للطلاب</div>
+      <h1>حافظ على نشاط بريدك الجامعي عبر <span>KeepMailHub</span></h1>
+      <p>
+        نرسل لك إيميلاً يومياً تلقائياً ومنظماً إلى حسابك الجامعي (Outlook) من نطاق رسمي موثّق —
+        بسهولة تامة، وبدون طلب كلمة المرور أبداً.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSey6TZkeNaQSv4R_NkeMyXU1CbI2bnEQEkr1qWkT8fTQkpaKw/viewform" target="_blank" rel="noopener">
+          <span>افتح نموذج التسجيل</span>
+          <span aria-hidden="true">←</span>
+        </a>
+        <a class="btn-secondary" href="#how-it-works">طريقة التفعيل</a>
+      </div>
+      <div class="trust-strip">
+        <div class="trust-item">🔒 بدون كلمة مرور</div>
+        <div class="trust-item">✉️ إرسال موثّق بـ SPF / DKIM / DMARC</div>
+        <div class="trust-item">⚡ مراجعة وتفعيل تلقائي</div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <h2 class="section-title">الخطوات (3 خطوات بسيطة)</h2>
+
+      <!-- Step 1: Payment Details + Screenshot Alert -->
+      <div class="card payment-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div>
+            <h3>تحويل قيمة الخدمة (صافي 50 جنيه)</h3>
+            <p>دفعة واحدة — تدفعها مرة واحدة وتنسى إيميلك لمدة 4 سنين. حوّل عبر فودافون كاش أو إنستاباي:</p>
+          </div>
+        </div>
+
+        <div class="payment-methods">
+          <div class="pay-row">
+            <div>
+              <div class="pay-label">فودافون كاش / إنستاباي (رقم الموبايل)</div>
+              <div class="pay-value">01010647352</div>
+            </div>
+            <button class="btn-copy" type="button" onclick="copyText('01010647352', this)">نسخ الرقم</button>
+          </div>
+
+          <div class="pay-row">
+            <div>
+              <div class="pay-label">عنوان الدفع على إنستاباي (IPA)</div>
+              <div class="pay-value">akrmkarkar@instapay</div>
+            </div>
+            <button class="btn-copy" type="button" onclick="copyText('akrmkarkar@instapay', this)">نسخ العنوان</button>
+          </div>
+        </div>
+
+        <div class="screenshot-alert">
+          ⚠️ مهم جداً: لا تنسَ أخذ لقطة شاشة (سكرين شوت) لإيصال التحويل!
+          <span>تأكد أن الصورة واضحة ويظهر فيها المبلغ (صافي 50 جنيه)، تاريخ التحويل، والرقم المرجعي للعملية لرفعها في النموذج بالخطوة التالية.</span>
+        </div>
+      </div>
+
+      <!-- Steps 2 & 3 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="step-header">
+            <div class="step-num">2</div>
+            <h3>ملء النموذج</h3>
+          </div>
+          <p>افتح النموذج وأدخل اسمك الرباعي أو الخماسي المطابق لحساب Outlook، وإيميلك الجامعي، والرقم المحوّل منه، وارفع صورة الإيصال.</p>
+        </div>
+
+        <div class="card">
+          <div class="step-header">
+            <div class="step-num">3</div>
+            <h3>المراجعة والتفعيل اليومي</h3>
+          </div>
+          <p>نراجع تطابق الاسم والإيصال، وبعد التفعيل تبدأ تصلك رسالة يومية تلقائية من <strong>helper@keepmailhub.me</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>البيانات المطلوبة في النموذج</h3>
+          <ul class="checklist">
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>الاسم الكامل:</strong> رباعي أو خماسي كما في الكشف ومطابق لحساب Outlook.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>الإيميل الجامعي (Outlook):</strong> الحساب الشخصي الخاص بك فقط (طلب واحد لكل إيميل).</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>الرقم المحوّل منه:</strong> رقم المحفظة أو الحساب الذي تم منه التحويل للتأكيد والتواصل.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>صورة إيصال التحويل:</strong> سكرين شوت واضحة يظهر فيها المبلغ والتاريخ ورقم العملية.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card price-card">
+          <div>
+            <h3>الباقة الأساسية</h3>
+            <div class="price-tag">
+              <strong>50</strong>
+              <span>جنيه صافي / دفعة واحدة</span>
+            </div>
+            <p><strong>صافي 50 جنيه — تدفعها مرة واحدة وتنسى إيميلك لمدة 4 سنين</strong>. تشمل تسجيل إيميل جامعي واحد وإرسال رسالة يومية تلقائية ومنظّمة بدون تجديد شهري.</p>
+          </div>
+          <a class="btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSey6TZkeNaQSv4R_NkeMyXU1CbI2bnEQEkr1qWkT8fTQkpaKw/viewform" target="_blank" rel="noopener" style="justify-content:center;">
+            افتح النموذج الآن
+          </a>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>تنويه مهم:</strong> خدمة KeepMailHub <strong>لا تطلب كلمة مرور حسابك أبداً</strong>، ولا يملك الفريق أي صلاحية دخول إلى إيميلك. كما نوصي بتسجيل الدخول يدوياً لحسابك الجامعي من حين لآخر وفق سياسات مايكروسوفت والجامعة.
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 <strong>KeepMailHub</strong> — keepmailhub.me</span>
+      <span>للدعم والاستفسارات: <a href="mailto:helper@keepmailhub.me">helper@keepmailhub.me</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function copyText(value, button) {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(value).then(function () {
+        const original = button.textContent;
+        button.textContent = "تم النسخ ✓";
+        setTimeout(function () {
+          button.textContent = original;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
